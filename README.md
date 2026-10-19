@@ -15,7 +15,7 @@ with the same hashes. Choose **1.1.0: change the colour live** for live colour c
 With 1.1.0 installed, close the Ampero Editor, connect the Mini by USB, open this page in Chrome or Edge (also tested in Vivaldi 8.2 on Linux),
 and allow MIDI including system exclusive. **Connect / read the Mini** reads the current colour; **Stock teal**,
 **Off** and **White** apply and save it. Disconnects and unanswered requests disable changes until another successful
-read. Use **Disconnect** when finished. Before opening the editor or a firmware installer, close this tab too: some browsers keep the MIDI device busy until the tab closes.
+read. Use **Disconnect & refresh** before opening the editor or installer. It reloads the page to release the MIDI session and resets the selected firmware file and download; settings saved on the Mini stay unchanged.
 Stock firmware and Pitik 1.0.0 do not support live settings. A browser without Web MIDI can still make a file.
 
 The setting uses two alternating CRC-checked records at flash offsets `0x67D000` and `0x67F000`; it survives power-off

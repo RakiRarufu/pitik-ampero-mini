@@ -14,7 +14,7 @@ real flash timing, USB permissions or audio on silicon. Keep the official V2.2 f
    must remain. A timeout on stock/1.0.0 must leave the colour buttons disabled.
 5. Tour FS1/FS2 preset, CTRL, tap tempo and looper/drum-slot colours. Only teal changes; green/red/blue and blink
    behaviour stay stock. Check audio during a SET, then normal playback, presets and USB audio.
-6. Click **Disconnect** on the page and confirm it reports disconnected, then close the tab before opening the editor. Vivaldi/Linux retains the raw MIDI device until the tab closes even after both Web MIDI ports report closed. With the editor: read/backup presets, select and save a
+6. Click **Disconnect & refresh** and confirm the page reloads with live controls disabled. Verify another MIDI app can open the port while the refreshed tab stays open. If it is still busy, close other MIDI tabs. With the editor: read/backup presets, select and save a
    backed-up user preset, upload a known user IR, and verify both readback and sound. Keep every file needed to undo
    these writes. This deliberately checks stock request dispatch with the new hook present.
 7. Qualify restore through FS1 update mode (power off, hold FS1, power on): install stock V2.2, check boot and editor,
@@ -36,7 +36,7 @@ through the editor produced sound. Stock reinstall, stock editor read/backup, ca
 persistence passed. Editor version was not displayed.
 
 Disconnect was tested separately on the updated page: raw MIDI open was busy while connected, remained busy after
-Disconnect, and succeeded after closing the tab. Therefore the page asks users to close the tab before another MIDI app.
+Disconnect, and succeeded after closing the tab. A follow-up read-only test in Chrome 153 proved a same-tab reload releases raw MIDI. The updated Disconnect & refresh button itself passed that same real-Mini/raw-port check in Chrome 153; owner Vivaldi confirmation remains.
 This is not evidence that a Web MIDI close resolves OS ownership on every platform.
 
 Final identity `V2.2 + Pitik 1.1.0 3b91a1bc` removes the development suffix; firmware C sources are unchanged.
@@ -46,7 +46,7 @@ owner boot/About/settings smoke check before publication. No Windows MIDI test o
 ## Final-build checks — 2026-10-19
 
 - Private/public source identity and all three patch outputs agree; official BIN/ZIP page/CLI outputs match, wrong inputs rejected, no vendor bytes shipped by the recipe checks.
-- Updated settings browser suite passes, including explicit port-close calls, reconnect/no additional MIDI on Disconnect, busy guards, close rejection recovery and accurate close-tab guidance.
+- Updated settings browser suite passes, including explicit port-close calls, reconnect/no additional MIDI on Disconnect, busy guards, close rejection recovery and page reload on successful Disconnect, with close-tab recovery if cleanup fails.
 - Final image Renode UI/LED tours and five settings boots pass: live white/off, reboot persistence, newest bad CRC falls back to older white, both bad CRCs fall back to stock. Own flash writes stay in the two settings sectors.
 - Final page-generated output matches the SHA-256 above. Responsive light/dark layouts, keyboard shortcuts/radio navigation and forced-colours captures checked.
 - The exact final image has not yet been installed on the owner’s unit. Final boot/About/settings smoke remains before publication.

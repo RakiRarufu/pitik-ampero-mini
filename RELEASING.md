@@ -10,7 +10,7 @@ The reminder runs on the owner's Linux machine; if it is off, its persistent tim
 - Final runtime About: `V2.2 + Pitik 1.1.0 3b91a1bc`.
 - Final runtime output SHA-256: `20bf1f0795e96641d661390054964bd6fe991fcae9e3705582b525e99bdd09a5`.
 - Never attach stock/patched firmware, IRs, per-unit licence captures or vendor assets to the release.
-- Close MIDI browser tabs before using an editor or installer. On Vivaldi/Linux, Disconnect alone did not release ALSA ownership.
+- Use Disconnect & refresh before another MIDI app. MIDIPort.close alone did not free raw ALSA; same-tab reload did in Chrome 153. If still busy, close other MIDI tabs.
 - Change README's “Prepared release” line and CHANGELOG's “prepared for manual publication” heading to released, using the actual date if it changes.
 - Run the README maintainer checks after any further changes. Check the prepared branch has no unrelated next-feature work.
 

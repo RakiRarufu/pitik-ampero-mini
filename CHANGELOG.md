@@ -7,9 +7,9 @@ settings, MINOR = a new feature or option, PATCH = a fix. Builds that are not re
 - Live teal stock/off/white over Web MIDI, saved on the Mini; requires the runtime firmware build.
 - Connect reads the current setting; busy, timeout and disconnect states prevent unconfirmed changes.
 - Existing 1.0.0 fixed-colour downloads and hashes remain available; live-colour firmware is the default.
-- Install/live-settings shortcuts, completed-install power-cycle guidance, explicit MIDI Disconnect and clearer keyboard focus.
+- Install/live-settings shortcuts, completed-install power-cycle guidance, explicit MIDI Disconnect & refresh and clearer keyboard focus.
 - Development candidate tested on the owner’s V2.2 Mini: live settings/power-cycle persistence, editor preset save/readback/playback and IR upload/playback.
-- Vivaldi/Linux may retain the MIDI device after Disconnect; close the tab before using another MIDI application.
+- Disconnect & refresh reloads the page to release MIDI; it clears the page’s file/download selection but leaves saved Mini settings unchanged.
 
 ## 1.0.0 (2026-10-17)
 - Footswitch teal light (preset mode, and the looper's drum-machine slot while the drums play) off or white, chosen

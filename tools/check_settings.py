@@ -28,7 +28,7 @@ FAKE = r"""
   window.__closed = [];
   const input = { name: 'Ampero Mini MIDI 1', id: 'in1', type: 'input', state: 'connected', onmidimessage: null,
                   open: async () => input,
-                  close: async () => { window.__closed.push('input');
+                  close: async () => { window.__closed.push('input'); console.debug('closed:input');
                     if (cfg.closefail) throw new Error('input close failed'); return input; } };
   const emit = (bytes) => input.onmidimessage && input.onmidimessage({ data: Uint8Array.from(bytes) });
   const reply = (cmd, st) => {
@@ -40,9 +40,10 @@ FAKE = r"""
     else emit(bytes);
   };
   const output = { name: 'Ampero Mini MIDI 1', id: 'out1', type: 'output', state: 'connected', open: async () => output,
-    close: async () => { window.__closed.push('output'); return output; },
+    close: async () => { window.__closed.push('output'); console.debug('closed:output'); return output; },
     send(data) {
       window.__sent.push(Array.from(data));
+      console.debug('sent:' + JSON.stringify(Array.from(data)));
       if (cfg.silent) return;
       const f = Array.from(data);
       // firmware side (patch_ui_settings.c settings_req): F0 21 25 .. byte 8 == 0x11, id = bytes 9..12 BE
@@ -147,18 +148,23 @@ def main():
 
         # Explicit disconnect releases both Web MIDI ports without changing the saved setting.
         pg = open_page({'teal': 2, 'src': 1})
+        traffic = []
+        pg.on('console', lambda m: traffic.append(m.text) if m.type == 'debug' else None)
         check('disconnect: disabled until connected', pg.is_disabled('#disconnect'))
         check('builder: runtime is the default', pg.is_checked('input[value=runtime]'))
         pg.click('#connect')
         pg.wait_for_selector('[data-teal=white][aria-pressed=true]')
-        before = pg.evaluate('window.__sent.length')
-        pg.click('#disconnect')
+        before = sum(t.startswith('sent:') for t in traffic)
+        with pg.expect_navigation(wait_until='load'):
+            pg.click('#disconnect')
         pg.wait_for_selector('#disconnect:disabled')
-        check('disconnect: closes both ports', sorted(pg.evaluate('window.__closed')) == ['input', 'output'])
-        check('disconnect: no MIDI messages sent', pg.evaluate('window.__sent.length') == before)
+        check('disconnect: closes both ports before reload', sorted(t for t in traffic if t.startswith('closed:')) ==
+              ['closed:input', 'closed:output'])
+        check('disconnect: no MIDI messages sent', sum(t.startswith('sent:') for t in traffic) == before)
         check('disconnect: clears selection and disables SET', pg.is_disabled('[data-teal=white]') and
               pg.locator('[data-teal][aria-pressed=true]').count() == 0)
-        check('disconnect: explains browser port-release fallback', 'Close this tab before opening' in pg.inner_text('#led-status'))
+        check('disconnect: reload resets page without reconnecting', pg.inner_text('#led-status') ==
+              "Connect to read the Mini's current setting." and pg.input_value('#file') == '')
         pg.click('#connect')
         pg.wait_for_selector('[data-teal=white][aria-pressed=true]')
         check('disconnect: reconnect reads unchanged saved colour', not pg.is_disabled('#disconnect'))
@@ -292,6 +298,13 @@ def main():
         pg.goto((HERE / 'index.html').as_uri())
         pg.wait_for_timeout(500)
         check('file://: page loads, no console errors', pg.locator('#panel').is_visible() and not pg.errors)
+        pg.click('#connect')
+        pg.wait_for_selector('#colours:not([disabled])')
+        with pg.expect_navigation(wait_until='load'):
+            pg.click('#disconnect')
+        check('file://: disconnect refresh resets MIDI controls', pg.url.startswith('file://') and
+              pg.is_disabled('[data-teal=white]') and pg.is_disabled('#disconnect') and not pg.errors,
+              f'url={pg.url} colours={pg.get_attribute("#colours", "disabled")} disconnect={pg.is_disabled("#disconnect")} errors={pg.errors}')
         ctx.close()
         b.close()
 
