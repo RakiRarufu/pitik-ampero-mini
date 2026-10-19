@@ -40,11 +40,15 @@
   .tile:has(input:checked) span::after { content: " \2713"; color: var(--accent); }
   .tile:has(input:focus-visible) { outline: 3px solid #e08a00; outline-offset: 2px; }
   @media (max-width: 30rem) { .tiles { gap: .5rem; } .tile span em { display: none; } }
+  .tile.runtime span em { display: block; }
   button, a.button { font: inherit; font-weight: 600; display: inline-block; padding: .8rem 1.3rem; border-radius: 10px; border: 0;
                      background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; }
   button:disabled { background: var(--line); color: var(--muted); cursor: default; }
   :focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
   #status { margin: 1rem 0 0; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  .colours { display: flex; flex-wrap: wrap; gap: .6rem; }
+  [data-teal][aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
   .err { color: var(--err); font-weight: bold; }
   code { font-size: .92em; overflow-wrap: anywhere; background: var(--bg); padding: .05em .3em; border-radius: 4px; }
   ol, ul { padding-left: 1.3rem; } li { margin: .3rem 0; }
@@ -62,7 +66,8 @@
 <section>
 <p>Pitik changes one thing on the Ampero Mini: the <strong>teal footswitch light</strong> (the colour the footswitches
 show in preset mode) becomes <strong>off</strong> or <strong>white</strong>. Green, red and blue stay as they are.
-GLOBAL &gt; About shows which Pitik build is installed. Version <span id="ver"></span>, for Ampero Mini firmware
+This local preview also offers live colour changes in 1.1.0-dev; the fixed options remain 1.0.0.
+GLOBAL &gt; About shows which Pitik build is installed. Builder version <span id="ver"></span>, for Ampero Mini firmware
 <span id="fw"></span> only. (<i>pitik</i> is a flick, a pulse, a spark of light.)</p>
 <p class="note"><strong>Your file never leaves your browser.</strong> This page runs entirely on your device: nothing is
 uploaded, there is no tracking and no analytics, and it works offline. You can
@@ -92,7 +97,7 @@ even if Hotone's download page changes.</p>
 <label id="drop" for="file">Drop the zip from Hotone, or the <code>.bin</code> inside it, here (or tap to choose it)
   <br><input type="file" id="file" accept=".zip,.bin"></label>
 <fieldset>
-  <legend>Teal footswitch light: choose a photo</legend>
+  <legend>Teal footswitch light: Pitik 1.0.0 fixed options</legend>
   <div class="tiles">
     <div class="tile ref"><img src="img/stock.webp" alt="Footswitch lit teal, as stock" width="320" height="320"><span>Stock teal<em>what you have now</em></span></div>
     <label class="tile"><input type="radio" name="teal" value="off" checked><img src="img/off.webp" alt="Footswitch dark" width="320" height="320"><span>Off<em>dark where stock shows teal</em></span></label>
@@ -102,12 +107,12 @@ even if Hotone's download page changes.</p>
   the green light is the brightest (the light has only on/off per colour, no brightness steps). Cameras show teal a
   little greener than it looks in person.</p>
 </fieldset>
+<p><label class="tile runtime"><input type="radio" name="teal" value="runtime"><span>1.1.0-dev: change the colour live<em>Local test candidate; owner hardware qualification pending. Starts with stock teal, or your saved setting.</em></span></label></p>
 <button type="submit" id="go" disabled>Make the patched file</button>
 </form>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="dl" hidden><p><a class="button" id="save" download>Download the patched file</a></p>
-<p class="muted">Pitik is free. If it works on your unit, a tip keeps the next version coming (next up: change the
-light live from this page): <a href="https://buymeacoffee.com/rakirarufu" rel="noopener">buy me a coffee</a>.</p></div>
+<p class="muted">Pitik is free. If it works on your unit, a tip keeps the next version coming: <a href="https://buymeacoffee.com/rakirarufu" rel="noopener">buy me a coffee</a>.</p></div>
 
 </section>
 <section>
@@ -120,6 +125,27 @@ light live from this page): <a href="https://buymeacoffee.com/rakirarufu" rel="n
   <li>After the restart, open GLOBAL &gt; About: it shows <code id="ident">V2.2 + Pitik ...</code>.</li>
 </ol>
 
+</section>
+<section aria-labelledby="live-title">
+<h2 id="live-title">Change the footswitch light live</h2>
+<p>Needs Pitik 1.1.0 on the Mini. Use Chrome or Edge, connect USB and close the Ampero Editor.
+Allow MIDI access, including system exclusive, when the browser asks. Connect reads the current colour first.</p>
+<p class="muted">Stock V2.2 and Pitik 1.0.0 do not answer these requests. A colour change is saved on the Mini and
+survives power-off and factory reset. Reinstalling stock or Pitik 1.0.0 keeps the saved setting but ignores it.</p>
+<p id="unsupported" class="err" role="alert" hidden></p>
+<div id="panel" hidden>
+<button id="connect" type="button">Connect / read the Mini</button>
+<fieldset id="colours" disabled>
+<legend>Teal footswitch light</legend>
+<div class="colours">
+<button type="button" data-teal="stock" aria-pressed="false">Stock teal</button>
+<button type="button" data-teal="off" aria-pressed="false">Off</button>
+<button type="button" data-teal="white" aria-pressed="false">White (pale mint)</button>
+</div>
+</fieldset>
+</div>
+<p id="led-status" role="status">Connect to read the Mini's current setting.</p>
+<p id="led-error" class="err" role="alert" hidden></p>
 </section>
 <section>
 <h2>Going back to stock (recovery)</h2>
@@ -153,5 +179,7 @@ firmware. Restore your presets from your backup, and upload your Sound Clone and
 <script src="patch-data.js"></script>
 <script src="patcher.js"></script>
 <script src="page.js"></script>
+<script src="midi.js"></script>
+<script src="settings.js"></script>
 </body>
 </html>

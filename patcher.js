@@ -1,6 +1,6 @@
 /* Pitik patcher: applies the patch data (patch-data.js) to the official Hotone Ampero Mini V2.2 firmware file.
  * The same code runs in the web page (index.html) and on the command line:
- *     node patcher.js "Ampero Mini_firmware_V2.2.bin" out.bin --teal off|white
+ *     node patcher.js "Ampero Mini_firmware_V2.2.bin" out.bin --teal off|white|runtime
  * The input may also be Hotone's zip that holds that file. It refuses any input that is not the official V2.2 file
  * (sha256) and any output that is not the tested build.
  * MIT licence (LICENSE). */
@@ -25,6 +25,11 @@
     const w = Array.from({ length: 8 }, (_, i) => dv.getUint32(P + 4 * i, true));
     if (w[5] !== v.at) throw new Error('unexpected ITCM image length');
     const region = hexBytes(v.region), n = region.length;
+    if (v.at + n > 0x50000) throw new Error('patch exceeds the bootloader ITCM limit');
+    for (const [at, site, len] of v.copies || []) {
+      const src = P + 0x10 + w[4] - 0x80000 + site;
+      region.set(input.subarray(src, src + len), at);
+    }
     const ins = P + 0x10 + w[4] - 0x80000 + w[5];          // end of the ITCM image
     const off = s => s >= 0x80000000 ? P + 0x10 + w[6] - 0x80000 + (s - 0x80000000) + n : P + 0x10 + w[4] - 0x80000 + s;
     const out = new Uint8Array(input.length + n);
@@ -88,7 +93,7 @@
     const out = apply(input, v), sha = await sha256(out);
     if (sha !== v.output_sha256) throw new Error(`internal error: output sha256 ${sha} is not the tested build`);
     return { out, sha256: sha, identity: v.identity,
-             name: `Ampero_Mini_firmware_${DATA.firmware}_Pitik_${DATA.version}_teal-${teal}.bin` };
+             name: `Ampero_Mini_firmware_${DATA.firmware}_Pitik_${v.version || DATA.version}_${teal === 'runtime' ? 'runtime' : `teal-${teal}`}.bin` };
   }
 
   const api = { DATA, apply, check, patch, sha256 };

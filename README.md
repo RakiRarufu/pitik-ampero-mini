@@ -8,7 +8,18 @@ blue stay as they are. White is all three colour channels on; on the unit it loo
 the brightest (the light has only on/off per colour, no brightness steps). GLOBAL > About shows which Pitik build is installed, e.g. `V2.2 + Pitik 1.0.0 08dd891c`;
 the Ampero Editor still sees firmware V2.2.
 
-**Version 1.0.0, for Ampero Mini firmware V2.2 only.**
+**Released: 1.0.0. This branch prepares 1.1.0-dev; owner hardware qualification is pending.**
+Both versions require the exact official Ampero Mini V2.2 file. The existing off/white downloads remain 1.0.0,
+with the same hashes. Choose **1.1.0-dev: change the colour live** for the local test candidate.
+
+With 1.1.0-dev installed, close the Ampero Editor, connect the Mini by USB, open this local page in Chrome or Edge,
+and allow MIDI including system exclusive. **Connect / read the Mini** reads the current colour; **Stock teal**,
+**Off** and **White** apply and save it. Disconnects and unanswered requests disable changes until another successful
+read. Stock firmware and Pitik 1.0.0 do not support live settings. A browser without Web MIDI can still make a file.
+
+The setting uses two alternating CRC-checked records at flash offsets `0x67D000` and `0x67F000`; it survives power-off
+and factory reset. No valid record means stock teal. Stock firmware and Pitik 1.0.0 ignore the records. A failed save
+is reported and may apply only until power-off. [Hardware qualification](TESTING.md) is required before release.
 
 Pitik is **not affiliated with or endorsed by Hotone.** "Hotone" and "Ampero" are named only to say what this tool
 is for. We never host or distribute Hotone's firmware: you download it from Hotone and the patch is applied on your
@@ -31,7 +42,7 @@ own device.
 5. GLOBAL > About shows `V2.2 + Pitik 1.0.0 ...`.
 
 Command line instead of the page (same code, same output): `node patcher.js "Ampero Mini_firmware_V2.2.bin" out.bin --teal off`
-(or `--teal white`; Hotone's zip works as input too).
+(or `--teal white`; `--teal runtime` makes the 1.1.0-dev candidate; Hotone's zip works as input too).
 
 ## Going back to stock (recovery)
 
@@ -48,12 +59,15 @@ your presets from the backup, and upload your Sound Clone and IR files again, if
 ## What the patch contains
 
 Only our own bytes. `patch-data.js` holds, per option:
-- our appended code (`src/about.c` compiled with clang 22.1.8): the About text;
-- one branch instruction (our encoding) at the About screen's version getter, pointing at that code;
-- four one-byte colour values (the footswitch colour masks: off = 0, white = all three channels).
+- our appended code (`src/*.c` compiled with clang 22.1.8): the About text, plus settings and LED hooks for runtime;
+- for fixed 1.0.0, one About branch and four one-byte colour masks (off = 0, white = all three channels);
+- for runtime, five branch instructions pointing at our code, with input-copy offsets for displaced instructions.
 
-Everything else in the output comes from the file you got from Hotone. The patched firmware adds no flash writes of
-its own, and the install does not touch the bootloader (which is why FS1 update mode always gets you back).
+The runtime variant adds five branch hooks; the displaced PUSH instructions are copied from your input at patch time
+(the recipe holds zero placeholders and copy offsets). Its only new flash writes are the two settings sectors above;
+the fixed 1.0.0 variants add none. Everything else in the output comes from the file you got from Hotone. The install
+does not touch the bootloader (which is why FS1 update mode always gets you back). The per-unit licence check and the
+editor-visible V2.2 version stay unchanged.
 
 Expected output sha256 (input: Hotone's `Ampero Mini_firmware_V2.2.bin`, sha256
 `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c`; the same from Hotone's zip
@@ -61,6 +75,7 @@ Expected output sha256 (input: Hotone's `Ampero Mini_firmware_V2.2.bin`, sha256
 
 | Option | About shows | Output sha256 |
 |---|---|---|
+| runtime (unreleased) | `V2.2 + Pitik 1.1.0-dev 89b3d8f3` | `8cff7d12b52a7762c59d061eced30514c4b33168eae32c93bf26719d2d20d010` |
 | off | `V2.2 + Pitik 1.0.0 08dd891c` | `d78cfe47c8acf35ff7e15a3e56b844ae1ebfe4cd8d42d43f112a0438ebf3fae6` |
 | white | `V2.2 + Pitik 1.0.0 4f2770aa` | `60bd65ac01a432b2c2d1777d840aae28f26c03d82ad7c33ed24b2d4e37022bf2` |
 
@@ -70,9 +85,11 @@ Expected output sha256 (input: Hotone's `Ampero Mini_firmware_V2.2.bin`, sha256
   llvm-objcopy, llvm-nm **22.1.8** and node; another compiler version gives other bytes).
 - `uv run --with playwright==1.63.0 python3 tools/check.py "<Ampero Mini_firmware_V2.2.bin>" --zip "<Hotone's zip>"`
   runs the release checks:
-  regeneration identical, no shipped byte equals Hotone's byte at its site and no 8-byte run of our code occurs in
+  regeneration identical, no shipped byte equals Hotone's byte at its site and no 8-byte run of shipped code/data (excluding the zero-initialized tail) occurs in
   Hotone's file, CLI output sha256, the page (headless Chromium, over http and file://) byte-identical to the CLI,
   zip input = `.bin` input, modified input and foreign zips refused, no network request.
+- `uv run --with playwright==1.63.0 python3 tools/check_settings.py` checks live settings with fake MIDI: GET/SET,
+  busy states, refusal/timeout, unsupported browsers, unplug and reconnect. It makes no hardware claim.
 - Hooks: `git config core.hooksPath githooks` (refuses `.bin`/`.zip`/`.pdf`, multi-line messages, Co-Authored-By).
 - Never commit Hotone's firmware or any patched file.
 

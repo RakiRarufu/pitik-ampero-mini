@@ -2,12 +2,12 @@
 """Release checks (maintainers; needs the official firmware file, which never goes into this repo).
 
     uv run --with playwright==1.63.0 python3 tools/check.py "<official Ampero Mini_firmware_V2.2.bin>" \
-        [--zip "<Hotone's Ampero Mini_firmware_V2.2.*.zip>"] [--against OFF WHITE]
+        [--zip "<Hotone's Ampero Mini_firmware_V2.2.*.zip>"] [--against OFF WHITE] [--runtime-against RUNTIME]
 
 1. regenerate: tools/build_patch.py reproduces the committed patch-data.js byte for byte (needs clang 22.1.8), so every
    byte in it comes from our build;
 2. no Hotone bytes: no shipped edit byte equals the official file's byte at its site, and no 8-byte run of our
-   appended code occurs anywhere in the official file;
+   appended code/data (zero-initialized tail excluded)/data (zero tail excluded) occurs anywhere in the official file;
 3. CLI: node patcher.js gives each variant's recorded output sha256, and refuses a file that is not the official one;
    with --zip: Hotone's zip gives the same bytes as the .bin, and these zips are refused: Hotone's zip with one byte of
    the firmware entry's data flipped, a valid zip whose firmware entry is a modified .bin, a zip without that entry;
@@ -30,6 +30,8 @@ def main():
         i = a.index('--zip'); zip_path = Path(a[i + 1]).resolve(); del a[i:i + 2]
     if '--against' in a:
         i = a.index('--against'); against = dict(off=Path(a[i + 1]), white=Path(a[i + 2])); del a[i:i + 3]
+    if '--runtime-against' in a:
+        i = a.index('--runtime-against'); against = against or {}; against['runtime'] = Path(a[i + 1]); del a[i:i + 2]
     stock_path = Path(a[0]).resolve()
     stock = stock_path.read_bytes()
     fails = []
@@ -49,7 +51,11 @@ def main():
     for t, v in data['variants'].items():
         same = [(s, i) for s, h in v['edits'] for i, b in enumerate(bytes.fromhex(h)) if B.stock_at(stock, s + i, 1)[0] == b]
         need(not same, f'{t}: {sum(len(h) // 2 for _, h in v["edits"])} edit bytes, none equal to the official file at its site {same}')
-        r = bytes.fromhex(v['region'])
+        # BSS/padding are our zero-initialized storage, not a vendor-code signature.
+        region = bytes.fromhex(v['region'])
+        for at, site, n in v.get('copies', []):
+            need(region[at:at + n] == bytes(n), f'{t}: displaced instruction at {site:#x} is an input copy, not shipped bytes')
+        r = region.rstrip(b'\0')
         hits = sorted({i for i in range(len(r) - 7) if r[i:i + 8] in stock})
         need(not hits, f'{t}: no 8-byte run of the {len(r)}-byte appended code occurs in the official file {hits}')
         longest = 0
@@ -64,6 +70,15 @@ def main():
             out = tmp / f'cli_{t}.bin'
             subprocess.run(['node', str(ROOT / 'patcher.js'), str(stock_path), str(out), '--teal', t], check=True, capture_output=True)
             cli[t] = out.read_bytes()
+            got = cli[t]
+            need(B.stock_at(got, 0x9168, 16) == B.stock_at(stock, 0x9168, 16), f'{t}: per-unit licence check unchanged')
+            need(B.stock_at(got, 0x16780, 12) == B.stock_at(stock, 0x16780, 12), f'{t}: editor version getter/literal unchanged')
+            ins = 0x40 + 0x10 + int.from_bytes(stock[0x50:0x54], 'little') - 0x80000 + B.ITCM_LEN
+            n = len(bytes.fromhex(v['region']))
+            if t == 'runtime':
+                need(got[ins + n:] == stock[ins:], f'{t}: all SDRAM/DSP/cab/preset bytes after the insertion unchanged')
+            for at, site, count in v.get('copies', []):
+                need(got[ins + at:ins + at + count] == B.stock_at(stock, site, count), f'{t}: displaced instruction copied from input')
             need(hashlib.sha256(cli[t]).hexdigest() == v['output_sha256'], f'CLI {t}: sha256 {v["output_sha256"]}')
         bad = tmp / 'modified.bin'
         bad.write_bytes(stock[:-1] + bytes([stock[-1] ^ 1]))

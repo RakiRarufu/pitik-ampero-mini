@@ -3,7 +3,7 @@
 
     python3 tools/build_patch.py "<official Ampero Mini_firmware_V2.2.bin>"
 
-Compiles src/about.c with the pinned compiler (CLANG below: other versions give other bytes, so another identity hash
+Compiles src/*.c with the pinned compiler (CLANG below: other versions give other bytes, so another identity hash
 and another output sha256), works out our edits, and keeps only the bytes that differ from the user's file at each
 site. The official file is read to drop unchanged bytes and to record the output sha256 of each variant (through
 patcher.js, i.e. the code the page runs); none of its bytes are written to patch-data.js (tools/check.py proves it).
@@ -13,7 +13,8 @@ import hashlib, json, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = '1.0.0'
+VERSION = '1.1.0-dev'
+LEGACY_VERSION = '1.0.0'
 FW = 'V2.2'
 INPUT_SHA256 = '2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c'   # Hotone's Ampero Mini_firmware_V2.2.bin
 ZIP_SHA256 = '9b5565ceb6011abc3c6d287eee28e7a42444427f260958eebcb17738830c44e1'     # Hotone's download that holds it (informational)
@@ -32,21 +33,24 @@ def tool(*a, **k):
     return subprocess.run(a, check=True, capture_output=True, text=True, **k).stdout
 
 
-def compile_about(ident):
-    """src/about.c with IDENT -> (blob linked at BASE, address of about_version)."""
+def compile_patch(ident, runtime=False):
+    """Our selected sources with IDENT -> (blob linked at BASE, symbols)."""
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
-        (t / 'u.c').write_text(f'#include "{ROOT / "src/about.c"}"\n')
+        srcs = ['settings.c', 'hook.c', 'about.c', 'leds.c'] if runtime else ['about.c']
+        show = 'void show(unsigned idx) { if (idx > 1) return; settings_tick(); __asm__ volatile("dsb" ::: "memory"); }\n'
+        (t / 'u.c').write_text(''.join(f'#include "{ROOT / "src" / c}"\n' + (show if c == 'hook.c' else '') for c in srcs))
         (t / 'l.ld').write_text(f'SECTIONS {{ . = {BASE:#x}; .text : {{ *(.text.hook) *(.text*) *(.rodata*) *(.data*) '
-                                f'*(.bss*) *(COMMON) }} /DISCARD/ : {{ *(.ARM.exidx*) *(.comment) }} }}\n')
+                                f'*(.bss*) *(COMMON) }} /DISCARD/ : {{ *(.ARM.exidx*) *(.comment) }} }}\n' +
+                                (''.join(f'{r} = {site + 4 | 1:#x};\n' for site, _, r in JUMPS if r) if runtime else ''))
         tool('clang', '--target=thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-O2', '-mno-unaligned-access',
              '-ffreestanding', '-fno-builtin', '-nostdlib', '-Wall', '-Werror', '-fno-unwind-tables',
-             '-fno-asynchronous-unwind-tables', f'-DIDENT="{ident}"', '-c', 'u.c', '-o', 'o.o', cwd=t)
-        tool('ld.lld', '-e', 'about_version', '-T', 'l.ld', 'o.o', '-o', 'o.elf', cwd=t)
+             '-fno-asynchronous-unwind-tables', f'-DIDENT="{ident}"', *(['-DMOD_LEDS=1'] if runtime else []), '-c', 'u.c', '-o', 'o.o', cwd=t)
+        tool('ld.lld', '-e', 'hook' if runtime else 'about_version', '-T', 'l.ld', 'o.o', '-o', 'o.elf', cwd=t)
         tool('llvm-objcopy', '-O', 'binary', '-j', '.text', 'o.elf', 'o.bin', cwd=t)
         assert not tool('llvm-nm', '-u', 'o.elf', cwd=t).strip(), 'undefined symbols (no libc here)'
         syms = {n: int(a, 16) for a, _, n in (l.split() for l in tool('llvm-nm', 'o.elf', cwd=t).splitlines())}
-        return (t / 'o.bin').read_bytes(), syms['about_version'] & ~1
+        return (t / 'o.bin').read_bytes(), syms
 
 
 def b_w(site, target):
@@ -67,14 +71,23 @@ def stock_at(stock, site, n):
     return p[o:o + n]
 
 
+JUMPS = [(0x19370, 'hook', 'resume'), (0x29540, 'usb_req', 'req_resume'),
+         (ABOUT, 'about_version', None), (0x196CC, 'teal_fs1', 'fs1_resume'), (0x19742, 'teal_fs2', 'fs2_resume')]
+
+
 def variant(teal, stock):
-    params = f'Pitik {VERSION}|{FW}|{BASE:#x}|{ABOUT:#x}|about_identity,leds_fixed|teal={teal}'
-    ident = lambda h: f'{FW} + Pitik {VERSION} {h}'
-    h = hashlib.sha256(compile_about(ident('0' * 8))[0] + params.encode()).hexdigest()[:8]
-    blob, fn = compile_about(ident(h))
+    runtime = teal == 'runtime'
+    ver = VERSION if runtime else LEGACY_VERSION
+    params = (f'Pitik {ver}|{FW}|{BASE:#x}|' + '|'.join(f'{s:#x}' for s, _, _ in sorted(JUMPS, reverse=True)) +
+              '|settings,about_identity,leds') if runtime else f'Pitik {ver}|{FW}|{BASE:#x}|{ABOUT:#x}|about_identity,leds_fixed|teal={teal}'
+    ident = lambda h: f'{FW} + Pitik {ver} {h}'
+    h = hashlib.sha256(compile_patch(ident('0' * 8), runtime)[0] + params.encode()).hexdigest()[:8]
+    blob, syms = compile_patch(ident(h), runtime)
     region = bytes(BASE - ITCM_LEN) + blob
     region += bytes(-len(region) % 4)
-    edits = [(ABOUT, b_w(ABOUT, fn))] + [(s, bytes([TEAL[teal][i]])) for s, i in TEAL_SITES]
+    assert ITCM_LEN + len(region) <= 0x50000, 'patch exceeds the bootloader ITCM limit'
+    edits = ([(site, b_w(site, syms[name] & ~1)) for site, name, _ in JUMPS] if runtime else
+             [(ABOUT, b_w(ABOUT, syms['about_version'] & ~1))] + [(s, bytes([TEAL[teal][i]])) for s, i in TEAL_SITES])
     runs = []                         # only the bytes that differ from the official file, as (address, hex) runs
     for site, new in edits:
         old = stock_at(stock, site, len(new))
@@ -84,7 +97,16 @@ def variant(teal, stock):
             j = i
             while j < len(new) and new[j] != old[j]: j += 1
             runs.append([site + i, new[i:j].hex()]); i = j
-    return dict(identity=ident(h), at=ITCM_LEN, region=region.hex(), edits=runs, output_sha256=None)
+    copies = []
+    if runtime:
+        region = bytearray(region)
+        for name, site, n in [('hook', 0x19370, 2), ('usb_req', 0x29540, 4)]:
+            # Both stubs replay their displaced PUSH after an 18-byte wrapper. Copy it from the user's input.
+            off = (syms[name] & ~1) - ITCM_LEN + 18
+            assert region[off:off + n] == stock_at(stock, site, n), 'displaced instruction moved'
+            region[off:off + n] = bytes(n)
+            copies.append([off, site, n])
+    return dict(version=ver, identity=ident(h), at=ITCM_LEN, region=region.hex(), copies=copies, edits=runs, output_sha256=None)
 
 
 def main():
@@ -94,9 +116,9 @@ def main():
     ver = tool('clang', '--version').splitlines()[0]
     if f'clang version {CLANG}' not in ver: sys.exit(f'{ver}: releases are built with clang {CLANG} (pinned)')
     data = dict(version=VERSION, firmware=FW, compiler=f'clang {CLANG}', input_sha256=INPUT_SHA256, zip_sha256=ZIP_SHA256,
-                variants={t: variant(t, stock) for t in TEAL})
+                variants={t: variant(t, stock) for t in [*TEAL, 'runtime']})
     out = ROOT / 'patch-data.js'
-    write = lambda: out.write_text('// Generated by tools/build_patch.py from src/about.c. Only our own bytes (README '
+    write = lambda: out.write_text('// Generated by tools/build_patch.py from src/*.c. Only our own bytes (README '
                                    '"What the patch contains").\n'
                                    f'var PITIK_DATA = {json.dumps(data, indent=1)};\n'
                                    "if (typeof module !== 'undefined') module.exports = PITIK_DATA;\n")
