@@ -13,7 +13,7 @@ import hashlib, json, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = '1.1.0-dev'
+VERSION = '1.1.0'
 LEGACY_VERSION = '1.0.0'
 FW = 'V2.2'
 INPUT_SHA256 = '2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c'   # Hotone's Ampero Mini_firmware_V2.2.bin

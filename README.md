@@ -8,19 +8,19 @@ blue stay as they are. White is all three colour channels on; on the unit it loo
 the brightest (the light has only on/off per colour, no brightness steps). GLOBAL > About shows which Pitik build is installed, e.g. `V2.2 + Pitik 1.0.0 08dd891c`;
 the Ampero Editor still sees firmware V2.2.
 
-**Released: 1.0.0. This branch prepares 1.1.0-dev; owner hardware qualification is pending.**
+**Prepared release: 1.1.0, scheduled for manual publication on 2026-10-31. Public release remains 1.0.0 until publication.**
 Both versions require the exact official Ampero Mini V2.2 file. The existing off/white downloads remain 1.0.0,
-with the same hashes. Choose **1.1.0-dev: change the colour live** for the local test candidate.
+with the same hashes. Choose **1.1.0: change the colour live** for live colour control.
 
-With 1.1.0-dev installed, close the Ampero Editor, connect the Mini by USB, open this local page in Chrome or Edge,
+With 1.1.0 installed, close the Ampero Editor, connect the Mini by USB, open this page in Chrome or Edge (also tested in Vivaldi 8.2 on Linux),
 and allow MIDI including system exclusive. **Connect / read the Mini** reads the current colour; **Stock teal**,
 **Off** and **White** apply and save it. Disconnects and unanswered requests disable changes until another successful
-read. Use **Disconnect** before opening the editor or a firmware installer; this releases both MIDI ports.
+read. Use **Disconnect** when finished. Before opening the editor or a firmware installer, close this tab too: some browsers keep the MIDI device busy until the tab closes.
 Stock firmware and Pitik 1.0.0 do not support live settings. A browser without Web MIDI can still make a file.
 
 The setting uses two alternating CRC-checked records at flash offsets `0x67D000` and `0x67F000`; it survives power-off
 and factory reset. No valid record means stock teal. Stock firmware and Pitik 1.0.0 ignore the records. A failed save
-is reported and may apply only until power-off. [Hardware qualification](TESTING.md) is required before release.
+is reported and may apply only until power-off. The development candidate passed [owner hardware qualification](TESTING.md); the final release identity has separate build checks.
 
 Pitik is **not affiliated with or endorsed by Hotone.** "Hotone" and "Ampero" are named only to say what this tool
 is for. We never host or distribute Hotone's firmware: you download it from Hotone and the patch is applied on your
@@ -34,16 +34,16 @@ own device.
    ([hotone.com/support](https://www.hotone.com/support/2)). Keep the zip as it is, or unzip it and use
    `Ampero Mini_firmware_V2.2.bin`. **Keep a copy of Hotone's file**: it is what you install to go back to stock, even
    if Hotone's download page changes.
-3. Open the Pitik page (https://pitik-ampero-mini.raki-rarufu-dev.workers.dev, or `index.html` from this repository), drop the zip from Hotone (or the `.bin` inside it) on it, choose **off** or **white**, and download the patched
+3. Open the Pitik page (https://pitik-ampero-mini.raki-rarufu-dev.workers.dev, or `index.html` from this repository), drop the zip from Hotone (or the `.bin` inside it) on it, keep **change the colour live** selected (or choose an older fixed off/white build), and download the patched
    file. The page runs entirely in your browser: **nothing is uploaded, there is no tracking, and it works offline**
    (download this repository as a zip, unzip it, open `index.html`). It only accepts the official V2.2 file, or Hotone's zip holding it
    (checked by the `.bin`'s sha256) and shows the sha256 of the file it makes.
 4. Install: power the Ampero Mini off, **hold footswitch 1 (FS1)** and power it on (update mode), connect USB, and
    install the patched file from the Ampero Editor. Do not unplug during the install.
-5. GLOBAL > About shows `V2.2 + Pitik 1.0.0 ...`.
+5. After the installer completes, power-cycle if the screen stays black. GLOBAL > About shows `V2.2 + Pitik 1.1.0 3b91a1bc` for the runtime build.
 
 Command line instead of the page (same code, same output): `node patcher.js "Ampero Mini_firmware_V2.2.bin" out.bin --teal off`
-(or `--teal white`; `--teal runtime` makes the 1.1.0-dev candidate; Hotone's zip works as input too).
+(or `--teal white`; `--teal runtime` makes the 1.1.0 runtime build; Hotone's zip works as input too).
 
 ## Going back to stock (recovery)
 
@@ -76,7 +76,7 @@ Expected output sha256 (input: Hotone's `Ampero Mini_firmware_V2.2.bin`, sha256
 
 | Option | About shows | Output sha256 |
 |---|---|---|
-| runtime (unreleased) | `V2.2 + Pitik 1.1.0-dev 89b3d8f3` | `8cff7d12b52a7762c59d061eced30514c4b33168eae32c93bf26719d2d20d010` |
+| runtime (1.1.0) | `V2.2 + Pitik 1.1.0 3b91a1bc` | `20bf1f0795e96641d661390054964bd6fe991fcae9e3705582b525e99bdd09a5` |
 | off | `V2.2 + Pitik 1.0.0 08dd891c` | `d78cfe47c8acf35ff7e15a3e56b844ae1ebfe4cd8d42d43f112a0438ebf3fae6` |
 | white | `V2.2 + Pitik 1.0.0 4f2770aa` | `60bd65ac01a432b2c2d1777d840aae28f26c03d82ad7c33ed24b2d4e37022bf2` |
 

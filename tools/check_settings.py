@@ -158,7 +158,7 @@ def main():
         check('disconnect: no MIDI messages sent', pg.evaluate('window.__sent.length') == before)
         check('disconnect: clears selection and disables SET', pg.is_disabled('[data-teal=white]') and
               pg.locator('[data-teal][aria-pressed=true]').count() == 0)
-        check('disconnect: confirms release', 'You can now open the editor' in pg.inner_text('#led-status'))
+        check('disconnect: explains browser port-release fallback', 'Close this tab before opening' in pg.inner_text('#led-status'))
         pg.click('#connect')
         pg.wait_for_selector('[data-teal=white][aria-pressed=true]')
         check('disconnect: reconnect reads unchanged saved colour', not pg.is_disabled('#disconnect'))

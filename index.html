@@ -72,7 +72,7 @@
 <section>
 <p>Pitik changes one thing on the Ampero Mini: the <strong>teal footswitch light</strong> (the colour the footswitches
 show in preset mode) becomes <strong>off</strong> or <strong>white</strong>. Green, red and blue stay as they are.
-This local preview also offers live colour changes in 1.1.0-dev; the fixed options remain 1.0.0.
+Pitik 1.1.0 lets you change that setting live from this page; the older fixed options remain available.
 GLOBAL &gt; About shows which Pitik build is installed. Builder version <span id="ver"></span>, for Ampero Mini firmware
 <span id="fw"></span> only. (<i>pitik</i> is a flick, a pulse, a spark of light.)</p>
 <p class="note"><strong>Your file never leaves your browser.</strong> This page runs entirely on your device: nothing is
@@ -104,7 +104,7 @@ even if Hotone's download page changes.</p>
   <br><input type="file" id="file" accept=".zip,.bin"></label>
 <fieldset>
   <legend>Choose your Pitik firmware</legend>
-  <label class="tile runtime"><input type="radio" name="teal" value="runtime" checked><span>1.1.0-dev: change the colour live<em>Recommended preview. Choose stock teal, off or white from this page after installation. Starts with stock teal, or your saved setting.</em></span></label>
+  <label class="tile runtime"><input type="radio" name="teal" value="runtime" checked><span>1.1.0: change the colour live<em>Recommended. Choose stock teal, off or white from this page after installation. Starts with stock teal, or your saved setting.</em></span></label>
   <p class="muted">Older fixed-colour alternatives (Pitik 1.0.0): choose these only if you want a colour fixed at installation. They do not support live changes.</p>
   <div class="tiles">
     <div class="tile ref"><img src="img/stock.webp" alt="Footswitch lit teal, as stock" width="320" height="320"><span>Stock teal<em>reference photo</em></span></div>
@@ -145,7 +145,7 @@ survives power-off and factory reset. Reinstalling stock or Pitik 1.0.0 keeps th
 <button id="connect" type="button">Connect / read the Mini</button>
 <button id="disconnect" type="button" class="secondary" disabled>Disconnect</button>
 </div>
-<p class="muted">Disconnect here before opening the Ampero Editor or a firmware installer. Close other MIDI browser tabs if the port is busy.</p>
+<p class="muted">Disconnect when finished. Before opening the Ampero Editor or a firmware installer, close this tab too: some browsers keep the MIDI device busy until the tab closes. Close other MIDI browser tabs if needed.</p>
 <fieldset id="colours" disabled>
 <legend>Teal footswitch light</legend>
 <div class="colours">

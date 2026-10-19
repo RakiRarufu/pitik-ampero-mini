@@ -5,3 +5,5 @@ wrangler.jsonc
 githooks
 tools
 src
+RELEASING.md
+RELEASE_NOTES.md

@@ -65,7 +65,7 @@
       $('led-status').textContent = 'Port release not confirmed.';
       error(new Error('Close this tab before opening the editor or installer.'));
     } else {
-      $('led-status').textContent = 'Disconnected. You can now open the editor or installer.';
+      $('led-status').textContent = 'Disconnected from the Mini. Close this tab before opening the editor or installer.';
     }
   });
   for (const b of document.querySelectorAll('[data-teal]')) {

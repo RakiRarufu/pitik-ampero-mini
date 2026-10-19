@@ -3,12 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org/): MAJOR = needs another Hotone firmware version or breaks
 settings, MINOR = a new feature or option, PATCH = a fix. Builds that are not released carry `-dev`.
 
-## Unreleased — 1.1.0-dev
-- Live teal stock/off/white over Web MIDI, saved on the Mini; requires the runtime firmware candidate.
+## 1.1.0 (2026-10-31, prepared for manual publication)
+- Live teal stock/off/white over Web MIDI, saved on the Mini; requires the runtime firmware build.
 - Connect reads the current setting; busy, timeout and disconnect states prevent unconfirmed changes.
 - Existing 1.0.0 fixed-colour downloads and hashes remain available; live-colour firmware is the default.
 - Install/live-settings shortcuts, completed-install power-cycle guidance, explicit MIDI Disconnect and clearer keyboard focus.
-- Owner hardware and Ampero Editor compatibility qualification pending; no release tag.
+- Development candidate tested on the owner’s V2.2 Mini: live settings/power-cycle persistence, editor preset save/readback/playback and IR upload/playback.
+- Vivaldi/Linux may retain the MIDI device after Disconnect; close the tab before using another MIDI application.
 
 ## 1.0.0 (2026-10-17)
 - Footswitch teal light (preset mode, and the looper's drum-machine slot while the drums play) off or white, chosen
