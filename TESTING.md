@@ -14,7 +14,7 @@ real flash timing, USB permissions or audio on silicon. Keep the official V2.2 f
    must remain. A timeout on stock/1.0.0 must leave the colour buttons disabled.
 5. Tour FS1/FS2 preset, CTRL, tap tempo and looper/drum-slot colours. Only teal changes; green/red/blue and blink
    behaviour stay stock. Check audio during a SET, then normal playback, presets and USB audio.
-6. Close the page's MIDI connection by closing its tab. With the editor: read/backup presets, select and save a
+6. Click **Disconnect** on the page and confirm it reports disconnected; verify the editor can open the port without closing the tab. If port release is not confirmed, close the tab. With the editor: read/backup presets, select and save a
    backed-up user preset, upload a known user IR, and verify both readback and sound. Keep every file needed to undo
    these writes. This deliberately checks stock request dispatch with the new hook present.
 7. Qualify restore through FS1 update mode (power off, hold FS1, power on): install stock V2.2, check boot and editor,

@@ -41,7 +41,7 @@ const messages = {
   permission: 'MIDI access was refused. Allow MIDI (including system exclusive) for this page and try again.',
   'midi-failed': 'The browser could not start MIDI.',
   'no-device': 'No Ampero Mini found. Connect it by USB, switch it on and close the Ampero Editor.',
-  timeout: 'The Mini did not answer. Stock firmware and Pitik 1.0.0 do not support live settings. Check GLOBAL > About for Pitik 1.1.0, close the Ampero Editor, then reconnect.',
+  timeout: 'The Mini did not answer. Stock firmware and Pitik 1.0.0 do not support live settings. Check GLOBAL > About for Pitik 1.1.0, close the Ampero Editor and other MIDI browser tabs, then reconnect.',
   'bad-reply': 'The Mini sent a reply this page does not understand.',
   'bad-value': 'That setting or value does not exist.',
   'flash-failed': 'The Mini could not save the setting. It is applied until the next power-off.',
@@ -229,5 +229,7 @@ class Connection {
     this.ondisconnect = null;
     this.input.onmidimessage = null;
     this.access.onstatechange = null;
+    // A port may already be unplugged; still try to release both and let the UI report failures.
+    return Promise.allSettled([this.input.close(), this.output.close()]);
   }
 }

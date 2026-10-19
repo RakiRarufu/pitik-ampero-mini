@@ -15,7 +15,8 @@ with the same hashes. Choose **1.1.0-dev: change the colour live** for the local
 With 1.1.0-dev installed, close the Ampero Editor, connect the Mini by USB, open this local page in Chrome or Edge,
 and allow MIDI including system exclusive. **Connect / read the Mini** reads the current colour; **Stock teal**,
 **Off** and **White** apply and save it. Disconnects and unanswered requests disable changes until another successful
-read. Stock firmware and Pitik 1.0.0 do not support live settings. A browser without Web MIDI can still make a file.
+read. Use **Disconnect** before opening the editor or a firmware installer; this releases both MIDI ports.
+Stock firmware and Pitik 1.0.0 do not support live settings. A browser without Web MIDI can still make a file.
 
 The setting uses two alternating CRC-checked records at flash offsets `0x67D000` and `0x67F000`; it survives power-off
 and factory reset. No valid record means stock teal. Stock firmware and Pitik 1.0.0 ignore the records. A failed save

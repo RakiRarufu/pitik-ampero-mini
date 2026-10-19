@@ -25,8 +25,11 @@ FAKE = r"""
   if (cfg.nowebmidi) { delete Navigator.prototype.requestMIDIAccess; return; }
   const fw = { teal: cfg.teal ?? 0, src: cfg.src ?? 0, seq: cfg.seq ?? 0 };
   window.__sent = [];
+  window.__closed = [];
   const input = { name: 'Ampero Mini MIDI 1', id: 'in1', type: 'input', state: 'connected', onmidimessage: null,
-                  open: async () => input };
+                  open: async () => input,
+                  close: async () => { window.__closed.push('input');
+                    if (cfg.closefail) throw new Error('input close failed'); return input; } };
   const emit = (bytes) => input.onmidimessage && input.onmidimessage({ data: Uint8Array.from(bytes) });
   const reply = (cmd, st) => {
     const hdr = [0xF0, 0x21, 0x25, 0x7F, 0x4D, 0x50, 0x2D, 0x32, 0x12, 0x00, 0x02, cmd, 0x00];
@@ -37,6 +40,7 @@ FAKE = r"""
     else emit(bytes);
   };
   const output = { name: 'Ampero Mini MIDI 1', id: 'out1', type: 'output', state: 'connected', open: async () => output,
+    close: async () => { window.__closed.push('output'); return output; },
     send(data) {
       window.__sent.push(Array.from(data));
       if (cfg.silent) return;
@@ -141,6 +145,36 @@ def main():
         check('page: no request outside origin', all(u.startswith(origin) for u in pg.reqs), pg.reqs)
         pg.context.close()
 
+        # Explicit disconnect releases both Web MIDI ports without changing the saved setting.
+        pg = open_page({'teal': 2, 'src': 1})
+        check('disconnect: disabled until connected', pg.is_disabled('#disconnect'))
+        check('builder: runtime is the default', pg.is_checked('input[value=runtime]'))
+        pg.click('#connect')
+        pg.wait_for_selector('[data-teal=white][aria-pressed=true]')
+        before = pg.evaluate('window.__sent.length')
+        pg.click('#disconnect')
+        pg.wait_for_selector('#disconnect:disabled')
+        check('disconnect: closes both ports', sorted(pg.evaluate('window.__closed')) == ['input', 'output'])
+        check('disconnect: no MIDI messages sent', pg.evaluate('window.__sent.length') == before)
+        check('disconnect: clears selection and disables SET', pg.is_disabled('[data-teal=white]') and
+              pg.locator('[data-teal][aria-pressed=true]').count() == 0)
+        check('disconnect: confirms release', 'You can now open the editor' in pg.inner_text('#led-status'))
+        pg.click('#connect')
+        pg.wait_for_selector('[data-teal=white][aria-pressed=true]')
+        check('disconnect: reconnect reads unchanged saved colour', not pg.is_disabled('#disconnect'))
+        pg.context.close()
+
+        pg = open_page({'closefail': True})
+        pg.click('#connect')
+        pg.wait_for_selector('#colours:not([disabled])')
+        pg.click('#disconnect')
+        pg.wait_for_selector('#led-error:not([hidden])')
+        check('disconnect failure: both ports attempted', sorted(pg.evaluate('window.__closed')) == ['input', 'output'])
+        check('disconnect failure: close-tab recovery, SET disabled', 'Close this tab' in err(pg) and
+              pg.is_disabled('[data-teal=white]') and 'not confirmed' in pg.inner_text('#led-status'))
+        check('disconnect failure: no script errors', not pg.errors, pg.errors)
+        pg.context.close()
+
         # 3. module API: direct calls, bad value, flash failure, stray and chunked replies, queueing
         pg = open_page({'stray': True, 'chunked': True})
         r = pg.evaluate("""async () => {
@@ -235,10 +269,10 @@ def main():
 
         pg = open_page({'delay': 250})
         pg.click('#connect')
-        check('GET in progress disables SET', pg.is_disabled('[data-teal=white]') and pg.is_disabled('#connect'))
+        check('GET in progress disables SET', pg.is_disabled('[data-teal=white]') and pg.is_disabled('#connect') and pg.is_disabled('#disconnect'))
         pg.wait_for_selector('#colours:not([disabled])')
         pg.click('[data-teal=white]')
-        check('SET in progress disables repeated actions', pg.is_disabled('[data-teal=white]'))
+        check('SET in progress disables repeated actions', pg.is_disabled('[data-teal=white]') and pg.is_disabled('#disconnect'))
         pg.wait_for_selector('[data-teal=white][aria-pressed=true]')
         pg.context.close()
 

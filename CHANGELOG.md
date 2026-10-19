@@ -6,7 +6,8 @@ settings, MINOR = a new feature or option, PATCH = a fix. Builds that are not re
 ## Unreleased — 1.1.0-dev
 - Live teal stock/off/white over Web MIDI, saved on the Mini; requires the runtime firmware candidate.
 - Connect reads the current setting; busy, timeout and disconnect states prevent unconfirmed changes.
-- Existing 1.0.0 fixed-colour downloads and hashes remain available.
+- Existing 1.0.0 fixed-colour downloads and hashes remain available; live-colour firmware is the default.
+- Install/live-settings shortcuts, completed-install power-cycle guidance, explicit MIDI Disconnect and clearer keyboard focus.
 - Owner hardware and Ampero Editor compatibility qualification pending; no release tag.
 
 ## 1.0.0 (2026-10-17)

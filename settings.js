@@ -13,11 +13,13 @@
   function disconnected() {
     conn = null;
     $('colours').disabled = true;
+    $('disconnect').disabled = true;
     clearSelection();
     $('led-status').textContent = 'Disconnected. Connect the Mini again to read its setting.';
   }
   async function run(fn, connecting = false) {
     $('connect').disabled = true;
+    $('disconnect').disabled = true;
     $('colours').disabled = true;
     $('led-error').hidden = true;
     clearSelection();
@@ -31,10 +33,11 @@
     } catch (e) {
       $('led-status').textContent = 'Setting not confirmed. Reconnect to read the Mini before changing it.';
       error(e);
-      if (conn) conn.close();
+      if (conn) await conn.close();
       conn = null;
     } finally {
       $('connect').disabled = false;
+      $('disconnect').disabled = !conn || conn.closed;
     }
   }
   if (!isSupported()) {
@@ -44,11 +47,27 @@
   }
   $('panel').hidden = false;
   $('connect').addEventListener('click', () => run(async () => {
-    if (conn) conn.close();
+    if (conn) await conn.close();
     conn = await connect();
     conn.ondisconnect = disconnected;
     return conn.get();
   }, true));
+  $('disconnect').addEventListener('click', async () => {
+    $('connect').disabled = true;
+    $('disconnect').disabled = true;
+    $('colours').disabled = true;
+    $('led-error').hidden = true;
+    $('led-status').textContent = 'Disconnecting...';
+    const results = await conn.close();
+    disconnected();
+    $('connect').disabled = false;
+    if (results.some(r => r.status === 'rejected')) {
+      $('led-status').textContent = 'Port release not confirmed.';
+      error(new Error('Close this tab before opening the editor or installer.'));
+    } else {
+      $('led-status').textContent = 'Disconnected. You can now open the editor or installer.';
+    }
+  });
   for (const b of document.querySelectorAll('[data-teal]')) {
     b.addEventListener('click', () => run(() => conn.set('teal', b.dataset.teal)));
   }

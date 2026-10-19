@@ -7,10 +7,10 @@
 <title>Pitik for Hotone Ampero Mini (unofficial)</title>
 <style>
   :root { --bg: #f6f7f5; --card: #fff; --text: #16191a; --muted: #5a6260; --line: #d9dedb; --accent: #0f7f72;
-          --accent-ink: #fff; --note: #e8f3f0; --err: #a00000; color-scheme: light; }
+          --focus: #9b5900; --accent-ink: #fff; --note: #e8f3f0; --err: #a00000; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #111413; --card: #1a1f1d; --text: #e9eeec; --muted: #9aa5a1; --line: #2c3431; --accent: #3fd8c2;
-            --accent-ink: #062521; --note: #17302b; --err: #ff7a7a; color-scheme: dark; }
+            --focus: #ffb347; --accent-ink: #062521; --note: #17302b; --err: #ff7a7a; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -38,15 +38,17 @@
   .tile input { position: absolute; opacity: 0; pointer-events: none; }
   .tile:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
   .tile:has(input:checked) span::after { content: " \2713"; color: var(--accent); }
-  .tile:has(input:focus-visible) { outline: 3px solid #e08a00; outline-offset: 2px; }
+  .tile:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
   @media (max-width: 30rem) { .tiles { gap: .5rem; } .tile span em { display: none; } }
   .tile.runtime span em { display: block; }
   button, a.button { font: inherit; font-weight: 600; display: inline-block; padding: .8rem 1.3rem; border-radius: 10px; border: 0;
                      background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; }
+  button.secondary, a.button.secondary { background: var(--note); color: var(--text); }
   button:disabled { background: var(--line); color: var(--muted); cursor: default; }
-  :focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   #status { margin: 1rem 0 0; overflow-wrap: anywhere; }
   [hidden] { display: none !important; }
+  .tasks { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
   .colours { display: flex; flex-wrap: wrap; gap: .6rem; }
   [data-teal][aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
   .err { color: var(--err); font-weight: bold; }
@@ -62,7 +64,11 @@
 </head>
 <body>
 <main>
-<header><h1>Pitik <small>for Hotone Ampero Mini · unofficial</small></h1></header>
+<header><h1>Pitik <small>for Hotone Ampero Mini · unofficial</small></h1>
+<nav class="tasks" aria-label="What would you like to do?">
+<a class="button" href="#install">Install Pitik</a>
+<a class="button secondary" href="#live">Change LED colour</a>
+</nav></header>
 <section>
 <p>Pitik changes one thing on the Ampero Mini: the <strong>teal footswitch light</strong> (the colour the footswitches
 show in preset mode) becomes <strong>off</strong> or <strong>white</strong>. Green, red and blue stay as they are.
@@ -76,7 +82,7 @@ uploaded, there is no tracking and no analytics, and it works offline. You can
 
 </section>
 <section>
-<h2>1. Back up first</h2>
+<h2 id="install" tabindex="-1">1. Back up first</h2>
 <p>In the Ampero Editor, back up your <strong>presets</strong>. The editor cannot download Sound Clones or user IRs
 from the unit, so keep the original files of any you uploaded: they are what you would upload again if you ever
 need the recovery steps below.</p>
@@ -97,17 +103,18 @@ even if Hotone's download page changes.</p>
 <label id="drop" for="file">Drop the zip from Hotone, or the <code>.bin</code> inside it, here (or tap to choose it)
   <br><input type="file" id="file" accept=".zip,.bin"></label>
 <fieldset>
-  <legend>Teal footswitch light: Pitik 1.0.0 fixed options</legend>
+  <legend>Choose your Pitik firmware</legend>
+  <label class="tile runtime"><input type="radio" name="teal" value="runtime" checked><span>1.1.0-dev: change the colour live<em>Recommended preview. Choose stock teal, off or white from this page after installation. Starts with stock teal, or your saved setting.</em></span></label>
+  <p class="muted">Older fixed-colour alternatives (Pitik 1.0.0): choose these only if you want a colour fixed at installation. They do not support live changes.</p>
   <div class="tiles">
-    <div class="tile ref"><img src="img/stock.webp" alt="Footswitch lit teal, as stock" width="320" height="320"><span>Stock teal<em>what you have now</em></span></div>
-    <label class="tile"><input type="radio" name="teal" value="off" checked><img src="img/off.webp" alt="Footswitch dark" width="320" height="320"><span>Off<em>dark where stock shows teal</em></span></label>
+    <div class="tile ref"><img src="img/stock.webp" alt="Footswitch lit teal, as stock" width="320" height="320"><span>Stock teal<em>reference photo</em></span></div>
+    <label class="tile"><input type="radio" name="teal" value="off"><img src="img/off.webp" alt="Footswitch dark" width="320" height="320"><span>Off<em>dark where stock shows teal</em></span></label>
     <label class="tile"><input type="radio" name="teal" value="white"><img src="img/white.webp" alt="Footswitch lit pale mint white" width="320" height="320"><span>White<em>looks pale mint</em></span></label>
   </div>
   <p class="muted">Photos of the same unit and camera settings. "White" is all three colours on; it looks pale mint because
   the green light is the brightest (the light has only on/off per colour, no brightness steps). Cameras show teal a
   little greener than it looks in person.</p>
 </fieldset>
-<p><label class="tile runtime"><input type="radio" name="teal" value="runtime"><span>1.1.0-dev: change the colour live<em>Local test candidate; owner hardware qualification pending. Starts with stock teal, or your saved setting.</em></span></label></p>
 <button type="submit" id="go" disabled>Make the patched file</button>
 </form>
 <div id="status" role="status" aria-live="polite"></div>
@@ -122,19 +129,23 @@ even if Hotone's download page changes.</p>
   <li>Connect it to the computer by USB and open the Ampero Editor.</li>
   <li>The editor offers to install firmware on the unit in update mode. Choose the patched file you downloaded (not
     Hotone's) and let it finish. Do not unplug or power off during the install.</li>
-  <li>After the restart, open GLOBAL &gt; About: it shows <code id="ident">V2.2 + Pitik ...</code>.</li>
+  <li>Wait for the editor to finish the install. If the screen stays black after the restart, <strong>power-cycle the Mini</strong>; this is expected. Then open GLOBAL &gt; About: it shows <code id="ident">V2.2 + Pitik ...</code>.</li>
 </ol>
 
 </section>
-<section aria-labelledby="live-title">
-<h2 id="live-title">Change the footswitch light live</h2>
+<section aria-labelledby="live">
+<h2 id="live" tabindex="-1">Change the footswitch light live</h2>
 <p>Needs Pitik 1.1.0 on the Mini. Use Chrome or Edge, connect USB and close the Ampero Editor.
 Allow MIDI access, including system exclusive, when the browser asks. Connect reads the current colour first.</p>
 <p class="muted">Stock V2.2 and Pitik 1.0.0 do not answer these requests. A colour change is saved on the Mini and
 survives power-off and factory reset. Reinstalling stock or Pitik 1.0.0 keeps the saved setting but ignores it.</p>
 <p id="unsupported" class="err" role="alert" hidden></p>
 <div id="panel" hidden>
+<div class="colours">
 <button id="connect" type="button">Connect / read the Mini</button>
+<button id="disconnect" type="button" class="secondary" disabled>Disconnect</button>
+</div>
+<p class="muted">Disconnect here before opening the Ampero Editor or a firmware installer. Close other MIDI browser tabs if the port is busy.</p>
 <fieldset id="colours" disabled>
 <legend>Teal footswitch light</legend>
 <div class="colours">
