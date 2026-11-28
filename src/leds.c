@@ -1,4 +1,4 @@
-/* Module "leds" of scripts/patch_ui.py (docs/status/ui-patch.md "LED module", leds.md): the footswitch teal (preset
+/* The footswitch teal (preset
  * mode, and the looper's drum slot) follows the runtime setting settings[S_TEAL] (0 stock, 1 off, 2 white) of the
  * "settings" module. LedLogic's two preset-mode "movs r1,#1; movs r0,#<teal mask>" pairs before LedSet(mask, 1, 0)
  * (V2.2 0x196CC, 0x19742) are B.W teal_fs1 / teal_fs2, which load the mask from teal_mask and jump back to the BL.

@@ -2,7 +2,7 @@
 
     uv run --with playwright==1.63.0 python3 tools/check_settings.py
 
-A fake navigator.requestMIDIAccess answers like patch_ui_settings.c does (reply layout: settings-storage.md:131).
+A fake navigator.requestMIDIAccess answers like the firmware settings handler does.
 Scenarios: read, set (all three values, bad value, flash failure), no device, no sysex permission, timeout, pre-1.1.0
 firmware (no answer), stray/chunked traffic, no Web MIDI. Also: no request leaves the page's origin, no script errors,
 no inline script in index.html.

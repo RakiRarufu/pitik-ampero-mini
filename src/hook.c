@@ -1,4 +1,4 @@
-/* The show-buffer hook, owned by the builder scripts/patch_ui.py (docs/status/ui-patch.md "Patch framework"):
+/* The show-buffer hook, owned by the patch builder:
  * the first 4 bytes of Hotone's emWin display driver callback (LCD_X_DisplayDriver-style, V2.2 0x19370:
  * r0 layer, r1 cmd, r2 data) are B.W hook. For cmd 14 (LCD_X_SHOWBUFFER, *r2 = buffer index) Hotone has
  * finished drawing that buffer and is about to set eLCDIF NEXT_BUF to it, so show(index) draws every selected

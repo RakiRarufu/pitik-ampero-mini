@@ -1,18 +1,16 @@
 // Pitik 1.1.0: Web MIDI client for the UI patch 0.4 settings protocol. Plain classic script (globals; loads from file://), no dependencies,
 // no network. Every byte below is traced to scripts/patch_ui_settings.c ("C") or a doc line, cited next to it.
 
-// Frame header F0 21 25 7F "MP-2": docs/status/settings-storage.md:129, editor.md:56-59 (the firmware accepts any
-// bytes 3-7; the Mini's own are 7F "MP-2"), going-public.md:183 (stock request sent from a page on the unit).
+// Frame header used by the Mini's settings SysEx.
 const HDR = [0xF0, 0x21, 0x25, 0x7F, 0x4D, 0x50, 0x2D, 0x32];
-const KIND_REQUEST = 0x11;   // byte 8 of a request (bootloader.md:157, editor.md:56)
-const KIND_REPLY = 0x12;     // byte 8 of a reply (diagnostic-patch.md:24, settings-storage.md:131)
-// Request ids are bytes 9..12, big endian (C:113): 0x27900 SET and 0x27A00 GET (C:21-22), i.e. 00 02 79 00 and
-// 00 02 7A 00 (settings-storage.md:129-130; amidi example ui-patch.md:590-592).
+const KIND_REQUEST = 0x11;   // request frame
+const KIND_REPLY = 0x12;     // reply frame
+// Request ids are bytes 9..12, big endian.
 const ID_SET = [0x00, 0x02, 0x79, 0x00];
 const ID_GET = [0x00, 0x02, 0x7A, 0x00];
 const CMD_SET = ID_SET[2], CMD_GET = ID_GET[2];
 const REPLY_FIXED = 13;      // F0 + 7 header bytes + kind + 4 id bytes = bytes 0..12, then the payload (C:6-7)
-const PORT_NAME = /ampero\s*mini/i;   // the port is "Ampero Mini MIDI 1" (going-public.md:182)
+const PORT_NAME = /ampero\s*mini/i;
 
 // Settings, index = key (C:24-26): key 0 teal, value 0 stock, 1 off, 2 white (set_max = 2).
 const SETTINGS = {
@@ -22,8 +20,7 @@ const SETTINGS = {
 const STATUS = ['ok', 'bad key/value', 'flash write failed'];
 const SOURCE = ['defaults', '0x67D000', '0x67F000'];
 
-// Timeouts: diag_dump/amidi use 2 s for a reply (ui-patch.md:590). A SET that changes a value erases and reprograms
-// a 4 KB sector in the main loop (settings-storage.md:124-128), so it gets longer. Both are guesses, see the report.
+// SET gets a longer timeout to allow the Mini to persist a changed value.
 const GET_TIMEOUT_MS = 2000;
 const SET_TIMEOUT_MS = 4000;
 
@@ -56,8 +53,7 @@ function fail(code, detail) {
   return new PitikMidiError(code, detail ? `${messages[code]} (${detail})` : messages[code]);
 }
 
-// Build the request frame (C:113-117: id at 9..12, key at 13, value at 14, F7 after; a GET has no payload,
-// ui-patch.md:590 `... 11 00 02 7A 00 F7`).
+// Build the request frame; GET has no payload.
 function buildGet() {
   return Uint8Array.from([...HDR, KIND_REQUEST, ...ID_GET, 0xF7]);
 }
@@ -66,8 +62,7 @@ function buildSet(key, value) {
 }
 
 // Parse a complete SysEx. Returns null if it is not a settings reply (other traffic), else
-// { cmd, status, source, seq, values }. Layout: ... 12 00 02 <79|7A> 00 <status> <source> <seq & 0x7F> <n> <n values> F7
-// (settings-storage.md:131-133; C:127).
+// { cmd, status, source, seq, values }.
 function parseReply(sx) {
   if (sx.length < REPLY_FIXED + 1 || sx[0] !== 0xF0 || sx[sx.length - 1] !== 0xF7) return null;
   for (let i = 0; i < 4; i++) if (sx[i] !== HDR[i]) return null;
@@ -214,7 +209,7 @@ class Connection {
     return out;
   }
 
-  // status 1 = bad key/value, 2 = flash write or read-back failed (C:6-7, settings-storage.md:132).
+  // Status 1 means bad key/value; status 2 means the Mini could not save/read back the setting.
   check(r) {
     if (r.status === 1) throw fail('bad-value');
     if (r.status === 2) throw fail('flash-failed');

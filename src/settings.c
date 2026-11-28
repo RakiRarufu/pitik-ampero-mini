@@ -1,4 +1,4 @@
-/* Module "settings" of scripts/patch_ui.py (docs/status/settings-storage.md "Record format v1"): our settings in
+/* Our settings in
  * flash, two alternating CRC'd copies in the sectors 0x67D000 / 0x67F000 (no Hotone path erases or writes them),
  * written through Hotone's FlashWrite. Read once, on the first call of the builder's show-buffer hook (the flash
  * driver is up, LedLogic has not run yet). Set / read over the app's USB request handler (V2.2 0x29540, whose first
