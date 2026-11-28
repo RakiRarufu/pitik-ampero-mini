@@ -1,3 +1,5 @@
+# Pitik 1.1.0 — 2026-11-28
+
 Change the Ampero Mini's teal footswitch light live from the Pitik page: stock teal, off or white. Your choice is saved on the Mini and survives power-off.
 
 - Install the **1.1.0 live-colour** build using your own official V2.2 firmware file, then connect/read from a Web MIDI browser such as Chrome or Edge. Tested with Vivaldi 8.2 on Linux.

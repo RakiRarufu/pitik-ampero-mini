@@ -3,7 +3,7 @@
 Versions follow [Semantic Versioning](https://semver.org/): MAJOR = needs another Hotone firmware version or breaks
 settings, MINOR = a new feature or option, PATCH = a fix. Builds that are not released carry `-dev`.
 
-## 1.1.0 (2026-10-31, prepared for manual publication)
+## 1.1.0 (2026-11-28)
 - Live teal stock/off/white over Web MIDI, saved on the Mini; requires the runtime firmware build.
 - Connect reads the current setting; busy, timeout and disconnect states prevent unconfirmed changes.
 - Existing 1.0.0 fixed-colour downloads and hashes remain available; live-colour firmware is the default.

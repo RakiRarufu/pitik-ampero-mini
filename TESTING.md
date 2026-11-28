@@ -1,7 +1,7 @@
 # Pitik 1.1.0 hardware qualification (owner)
 
-This branch prepares 1.1.0 for manual publication on 2026-10-31. Browser fakes and Renode do not test Hotone's updater,
-real flash timing, USB permissions or audio on silicon. Keep the official V2.2 file and your backups.
+Pitik 1.1.0 is released. This note records the hardware evidence and its limits. Browser fakes and Renode do not test
+Hotone's updater, real flash timing, USB permissions or audio on silicon. Keep the official V2.2 file and your backups.
 
 1. Make the runtime file from the local page using the official V2.2 ZIP or BIN. Confirm SHA-256
    `20bf1f0795e96641d661390054964bd6fe991fcae9e3705582b525e99bdd09a5`.
@@ -22,9 +22,8 @@ real flash timing, USB permissions or audio on silicon. Keep the official V2.2 f
    install from the running application. Optional factory reset testing requires backups: it wipes presets, IRs and
    clones but should retain the LED setting.
 
-Record the browser/OS, input/output hashes, About string and each result. A failed/stalled install needs a capture
-and stock recovery through FS1 update mode. Only after owner approval: final version/hash rebuild, all gates,
-tag, push/deploy and announcement. Publication is manual; the reminder does not publish anything.
+For future reproductions, record the browser/OS, input/output hashes, About string and each result. A failed/stalled
+install needs a capture and stock recovery through FS1 update mode.
 
 ## Owner evidence — 2026-10-19
 
@@ -40,8 +39,9 @@ Disconnect, and succeeded after closing the tab. A follow-up read-only test in C
 This is not evidence that a Web MIDI close resolves OS ownership on every platform.
 
 Final identity `V2.2 + Pitik 1.1.0 3b91a1bc` removes the development suffix; firmware C sources are unchanged.
-Final build/browser/emulator checks are recorded with the release preparation. The exact final image still needs an
-owner boot/About/settings smoke check before publication. No Windows MIDI test or automated updater is included.
+On 2026-11-28 the owner confirmed the live LED-setting feature had been tested repeatedly on the Mini and works.
+The detailed recorded tests above are for the development identity; this note does not claim a separate install of the
+final identity. No Windows MIDI test or automated updater is included.
 
 ## Final-build checks — 2026-10-19
 

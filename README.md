@@ -4,15 +4,14 @@
 
 Pitik requires installing modified firmware on your Ampero Mini using the Ampero Editor.
 
-Pitik changes the **teal footswitch light** of the Hotone Ampero Mini (the colour the footswitches show in preset
-mode, and on a looper footswitch set to the drum machine while the drums play) to **off** or **white**. Green, red and
-blue stay as they are. White is all three colour channels on; on the unit it looks pale mint, because the green light is
-the brightest (the light has only on/off per colour, no brightness steps). GLOBAL > About shows which Pitik build is installed, e.g. `V2.2 + Pitik 1.0.0 08dd891c`;
-the Ampero Editor still sees firmware V2.2.
+Pitik 1.1.0 lets you change the **teal footswitch light** of the Hotone Ampero Mini (the colour shown in preset mode
+and on a looper footswitch assigned to the drum machine) from this page: stock teal, off or white. The choice is saved
+on the Mini. Pitik 1.0.0's fixed off/white builds remain available. Green, red and blue behavior stays stock. White
+turns on all three channels and looks pale mint on the unit. GLOBAL > About shows the installed Pitik build; the
+Ampero Editor still sees firmware V2.2.
 
-**Prepared release: 1.1.0, scheduled for manual publication on 2026-10-31. Public release remains 1.0.0 until publication.**
-Both versions require the exact official Ampero Mini V2.2 file. The existing off/white downloads remain 1.0.0,
-with the same hashes. Choose **1.1.0: change the colour live** for live colour control.
+**Released: 1.1.0 (2026-11-28).** Both versions require the exact official Ampero Mini V2.2 file. The existing
+off/white downloads remain 1.0.0, with the same hashes. Choose **1.1.0: change the colour live** for live control.
 
 With 1.1.0 installed, close the Ampero Editor, connect the Mini by USB, open this page in Chrome or Edge (also tested in Vivaldi 8.2 on Linux),
 and allow MIDI including system exclusive. **Connect / read the Mini** reads the current colour; **Stock teal**,
@@ -20,9 +19,9 @@ and allow MIDI including system exclusive. **Connect / read the Mini** reads the
 read. Use **Disconnect & refresh** before opening the editor or installer. It reloads the page to release the MIDI session and resets the selected firmware file and download; settings saved on the Mini stay unchanged.
 Stock firmware and Pitik 1.0.0 do not support live settings. A browser without Web MIDI can still make a file.
 
-The setting uses two alternating CRC-checked records at flash offsets `0x67D000` and `0x67F000`; it survives power-off
-and factory reset. No valid record means stock teal. Stock firmware and Pitik 1.0.0 ignore the records. A failed save
-is reported and may apply only until power-off. The development candidate passed [owner hardware qualification](TESTING.md); the final release identity has separate build checks.
+The setting survives power-off and factory reset. No valid saved setting means stock teal. Stock firmware and Pitik
+1.0.0 ignore the setting. A failed save is reported and may apply only until power-off. The tested development
+candidate and remaining limits are recorded in [TESTING.md](TESTING.md).
 
 Pitik is **not affiliated with or endorsed by Hotone.** "Hotone" and "Ampero" are named only to say what this tool
 is for. We never host or distribute Hotone's firmware: you download it from Hotone and the patch is applied on your
