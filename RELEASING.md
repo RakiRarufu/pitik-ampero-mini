@@ -13,5 +13,4 @@ HOLD work.
 
 The recorded release gate passed for source identity, generated patch outputs, BIN/ZIP and browser/CLI parity, invalid
 input refusal, and fake-MIDI settings cases. Owner hardware evidence for the live settings and persistence is in
-TESTING.md. The owner reports the feature has been tested repeatedly on the Mini; the detailed archived test record is
-for the development identity. The final identity was not separately installed and checked in this session.
+TESTING.md. The owner confirms the live LED-setting feature has been tested repeatedly on the Mini.

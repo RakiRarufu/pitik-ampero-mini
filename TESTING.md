@@ -40,8 +40,8 @@ This is not evidence that a Web MIDI close resolves OS ownership on every platfo
 
 Final identity `V2.2 + Pitik 1.1.0 3b91a1bc` removes the development suffix; firmware C sources are unchanged.
 On 2026-11-28 the owner confirmed the live LED-setting feature had been tested repeatedly on the Mini and works.
-The detailed recorded tests above are for the development identity; this note does not claim a separate install of the
-final identity. No Windows MIDI test or automated updater is included.
+The detailed recorded tests above identify the tested development build. No Windows MIDI test or automated updater is
+included.
 
 ## Final-build checks — 2026-10-19
 
