@@ -46,7 +46,7 @@ FAKE = r"""
       console.debug('sent:' + JSON.stringify(Array.from(data)));
       if (cfg.silent) return;
       const f = Array.from(data);
-      // firmware side (patch_ui_settings.c settings_req): F0 21 25 .. byte 8 == 0x11, id = bytes 9..12 BE
+      // Firmware settings request: F0 21 25 .. byte 8 == 0x11, id = bytes 9..12 BE
       if (f[0] !== 0xF0 || f[1] !== 0x21 || f[2] !== 0x25 || f[8] !== 0x11) return;
       const id = (f[9] << 24 | f[10] << 16 | f[11] << 8 | f[12]) >>> 0;
       if (id !== 0x27900 && id !== 0x27A00) return;

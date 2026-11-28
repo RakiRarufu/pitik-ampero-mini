@@ -1,5 +1,5 @@
 // Pitik 1.1.0: Web MIDI client for the UI patch 0.4 settings protocol. Plain classic script (globals; loads from file://), no dependencies,
-// no network. Every byte below is traced to scripts/patch_ui_settings.c ("C") or a doc line, cited next to it.
+// no network.
 
 // Frame header used by the Mini's settings SysEx.
 const HDR = [0xF0, 0x21, 0x25, 0x7F, 0x4D, 0x50, 0x2D, 0x32];
@@ -9,14 +9,14 @@ const KIND_REPLY = 0x12;     // reply frame
 const ID_SET = [0x00, 0x02, 0x79, 0x00];
 const ID_GET = [0x00, 0x02, 0x7A, 0x00];
 const CMD_SET = ID_SET[2], CMD_GET = ID_GET[2];
-const REPLY_FIXED = 13;      // F0 + 7 header bytes + kind + 4 id bytes = bytes 0..12, then the payload (C:6-7)
+const REPLY_FIXED = 13;      // F0 + 7 header bytes + kind + 4 id bytes, then the payload.
 const PORT_NAME = /ampero\s*mini/i;
 
-// Settings, index = key (C:24-26): key 0 teal, value 0 stock, 1 off, 2 white (set_max = 2).
+// Key 0 is teal; values are stock, off and white.
 const SETTINGS = {
   teal: { key: 0, values: ['stock', 'off', 'white'] },
 };
-// Reply fields (C:6-7, 127; diag_dump.py:385-386 names): status, source (0 defaults, 1 0x67D000, 2 0x67F000).
+// Reply fields: status and source (0 defaults, 1 or 2 stored settings).
 const STATUS = ['ok', 'bad key/value', 'flash write failed'];
 const SOURCE = ['defaults', '0x67D000', '0x67F000'];
 
@@ -135,8 +135,7 @@ class Connection {
     };
   }
 
-  // Bytes 0xF8..0xFF other than F0/F7 are realtime (active sensing, clock) and can arrive inside a SysEx; drop them
-  // (diag_dump.py:303 does the same). A SysEx may reach us in several messages; reassemble F0..F7.
+  // Realtime bytes can arrive inside a SysEx; discard them and reassemble F0..F7 across messages.
   onData(data) {
     for (const b of data) {
       if (b >= 0xF8) continue;
