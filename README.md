@@ -2,6 +2,8 @@
 
 *pitik* is a flick, a pulse, a spark of light.
 
+Pitik requires installing modified firmware on your Ampero Mini using the Ampero Editor.
+
 Pitik changes the **teal footswitch light** of the Hotone Ampero Mini (the colour the footswitches show in preset
 mode, and on a looper footswitch set to the drum machine while the drums play) to **off** or **white**. Green, red and
 blue stay as they are. White is all three colour channels on; on the unit it looks pale mint, because the green light is
@@ -40,7 +42,8 @@ own device.
    (checked by the `.bin`'s sha256) and shows the sha256 of the file it makes.
 4. Install: power the Ampero Mini off, **hold footswitch 1 (FS1)** and power it on (update mode), connect USB, and
    install the patched file from the Ampero Editor. Do not unplug during the install.
-5. After the installer completes, power-cycle if the screen stays black. GLOBAL > About shows `V2.2 + Pitik 1.1.0 3b91a1bc` for the runtime build.
+5. Wait for the editor to finish. If the screen stays black after the restart, power-cycle the Mini; this is expected.
+   GLOBAL > About shows `V2.2 + Pitik 1.1.0 3b91a1bc` for the runtime build, or the matching 1.0.0 identity for a fixed-colour build.
 
 Command line instead of the page (same code, same output): `node patcher.js "Ampero Mini_firmware_V2.2.bin" out.bin --teal off`
 (or `--teal white`; `--teal runtime` makes the 1.1.0 runtime build; Hotone's zip works as input too).
